@@ -16,13 +16,13 @@ Project start: 8 October 2026
 
 Core target: 31 October 2026
 
-Current stage: Initial data-preparation decisions frozen after Saturday EDA
+Progress reviewed through: Sunday 11 October 2026 - reproducible data pipeline and revision/buffer
 
-Completed through: Saturday Task 5
+Completed through: Sunday pipeline implementation and demo execution; revision topics reviewed
 
-Current task: Next task to be confirmed from the project plan
+Pending: Learner Explain-It Check response; resolve the source-paper discrepancy in its stated total training count
 
----
+Next planned task: Monday 12 October - Define baseline and evaluation, after the pending checks above.
 
 ## Completed Milestones
 
@@ -130,27 +130,9 @@ docs/project_map.md
 
 ---
 
-## Current Day 2 Status
+## Day 2 Status Archive
 
-### Completed
-- Task 0 — Workspace/environment verification.
-- Task 1 — Documented what dataset.csv and segments.csv represent.
-- Task 2 — Identified label/anomaly-related fields, train/test indicator,
-  fragment identifiers, channel identifiers, raw telemetry fields and
-  handcrafted feature fields.
-
-### Remaining Today
-- Check data types, missing values and duplicates.
-- Check class balance.
-- Check fragment lengths.
-- Check basic value ranges.
-- Create the data dictionary for fields that will actually be used.
-- Plot several normal and anomalous telemetry fragments.
-- Write the raw telemetry vs handcrafted-feature representation note.
-- Complete the Friday learning topics.
-- Complete the Friday Explain-It Check.
-
----
+The earlier Day 2 checklist and next-step notes were historical snapshots. Their tasks were subsequently completed in the dated entries below; current progress is summarized at the top of this file.
 
 ## Task 1 — Completed
 
@@ -266,8 +248,7 @@ Files changed:
 - notebooks/01_dataset_inspection.ipynb
 - docs/project_context.md
 
-Next:
-Complete the Friday learning topics and the Explain-It Check.
+At that point, the Friday learning topics and Explain-It Check were still listed as pending. Sunday buffer/revision work is recorded in the dated Sunday entry below; the learner Explain-It Check still requires the user's own explanation.
 
 ## Saturday 10 Oct - Task 1: Channel Behaviour EDA
 
@@ -362,3 +343,33 @@ Files changed:
 - docs/project_context.md
 
 Next task: Confirm from the project plan.
+
+
+### Sunday 11 October 2026 - Reproducible Data Pipeline + Revision/Buffer
+
+#### Implementation and verification
+
+- Added a reusable loader and validation/splitting component in `src/data/opssat_pipeline.py` and a runnable example in `notebooks/02_data_pipeline_demo.py`.
+- The component checks expected file shapes and ordered columns, missing values, observed `anomaly`/`train` values, fragment identifiers, per-fragment metadata consistency, and whether `dataset.csv.len` matches raw sample counts. It returns separate fragment-level and sample-level train/test objects and removes the `train` field from the returned tables.
+- No learned transformation, normalization, or model was applied. The loader therefore does not fit preprocessing on test rows; scaling and sequence representation remain deferred as specified by the Saturday preparation decisions.
+- Ran the demo successfully against the local OPSSAT-AD files. It returned 1,594 train and 529 test fragments, plus 225,178 train and 78,315 test samples.
+- Added the Data Pipeline section to `README.md`. The included OPSSAT-AD `modeling_examples.ipynb` uses `train=1` for training and `train=0` for test, corroborating the pipeline mapping. The demo returned 1,594 training fragments and 529 test fragments. The paper text states 1,494 training fragments, while its per-class counts (1,273 + 321) and total (2,123) imply 1,594; this source discrepancy remains ⚠️ Needs verification.
+- No raw CSVs were changed.
+
+#### Week 1 buffer and final revision
+
+- Used the buffer to revisit the earlier Friday learning topics recorded in this file: NumPy array shapes/indexing; Pandas Series/DataFrame filtering and groupby; missing values and class imbalance; and time-series plotting.
+- Revisited NumPy shapes/indexing and sequence windows: dimensions describe axes such as samples, time steps, and features; reshape changes the view/arrangement only when element counts are compatible, and must not silently mix fragment boundaries.
+- Revisited Pandas Series/DataFrame filtering and groupby: Boolean masks with `.loc` select rows explicitly, while `groupby` supports fragment/channel summaries without confusing sample-level and fragment-level counts.
+- Revisited missingness, class imbalance, and time-series plotting: report missingness explicitly, distinguish class proportions by counting unit, and retain timestamps when inspecting temporal traces.
+- Revisited normalization and fit/transform: any learned scale parameters must be fit on training data only, then applied unchanged to test data. This loader fits no such parameters and applies no normalization.
+- Revisited published split and leakage prevention: retain the provided split and do not use test rows to fit transformations, select features, or tune thresholds. Validation of file structure is not a learned preprocessing fit.
+- Explain-It Check prompt from the plan: explain the path from the downloaded CSVs through validation and the published split to clean train/test objects, then explain how future preprocessing avoids test leakage. The learner's own response has not yet been recorded, so the check is **pending** and Sunday is not fully closed out.
+
+Files changed for Sunday pipeline work:
+- `src/data/opssat_pipeline.py`
+- `notebooks/02_data_pipeline_demo.py`
+- `README.md`
+- `docs/project_context.md`
+
+Next planned task: Monday 12 October - Define baseline and evaluation, after the pending Explain-It Check and review of the reported count discrepancy.

@@ -141,12 +141,9 @@ The exact semantic distinction between every label-related field will be documen
 
 ## Train / test split
 
-The published benchmark contains:
+The published benchmark split is encoded through the `train` attribute and must be respected for reproducible evaluation. The included `modeling_examples.ipynb` uses `train=1` for training and `train=0` for testing; the local pipeline follows that mapping.
 
-- 1,494 training telemetry segments
-- 529 test telemetry segments
-
-The benchmark split is encoded through the `train` attribute and must be respected for reproducible evaluation.
+The local `dataset.csv` contains 1,594 rows with `train=1` and 529 with `train=0`. The paper's prose reports 1,494 training segments, but its stated per-class training counts (1,273 nominal + 321 anomalous) imply 1,594; the test counts (416 + 113) sum to 529, and both class totals sum to 2,123. This apparent source-paper count discrepancy is ⚠️ Needs verification; preserve the observed split and report the discrepancy rather than silently correcting the source.
 
 The paper states that the split was created using stratified random sampling to preserve the original anomaly proportion in the training and test sets.
 
@@ -227,7 +224,7 @@ Verified:
 - Data types
 - Missing-value checks
 - Nine telemetry channels from the published paper
-- Published train/test split
+- Published train/test flag usage corroborated by the included modeling example; paper prose/class-count discrepancy remains ⚠️ Needs verification
 - MIT licence
 
 To be further examined during later EDA:

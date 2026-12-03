@@ -26,7 +26,7 @@ The project makes no claim of ISRO/ISTRAC affiliation, access to confidential IS
 
 ## Current status
 
-Initial dataset inspection and Saturday EDA are complete. The EDA found no explicit missing values or exact duplicate rows in either inspected file. `dataset.csv` records 434/2,123 (20.44%) fragments as `anomaly=1`; in `segments.csv`, 100,264/303,493 (33.04%) samples are in that recorded category. These are different counting units. Fragment lengths are 8–1,040 samples (median 70), and the `len`, `mean`, `var`, and `std` fields agree with raw samples when variance uses `ddof=0`. Channel ranges and timestamp intervals vary. These observations are descriptive and do not establish physical limits or causes. Label semantics, `sampling` meaning, timestamp conventions, and telemetry units remain ⚠️ Needs verification.
+Initial dataset inspection and Saturday EDA are complete. The EDA found no explicit missing values or exact duplicate rows in either inspected file. The reusable loading, validation, and published-flag split demo was also executed successfully: 1,594 train / 529 test fragments and 225,178 train / 78,315 test samples were returned. The included OPSSAT-AD modeling example uses `train=1` for training and `train=0` for test. The paper prose reports 1,494 training fragments, but its per-class counts and total imply 1,594; that source discrepancy remains ⚠️ Needs verification. `dataset.csv` records 434/2,123 (20.44%) fragments as `anomaly=1`; in `segments.csv`, 100,264/303,493 (33.04%) samples are in that recorded category. These are different counting units. Fragment lengths are 8–1,040 samples (median 70), and the `len`, `mean`, `var`, and `std` fields agree with raw samples when variance uses `ddof=0`. Channel ranges and timestamp intervals vary. These observations are descriptive and do not establish physical limits or causes. Label semantics, `sampling` meaning, timestamp conventions, and telemetry units remain ⚠️ Needs verification.
 
 ## Initial data-preparation decisions
 
@@ -46,7 +46,7 @@ Verify the OPSSAT-AD source and documentation; inspect the data through explorat
 
 Raw OPSSAT-AD files (`dataset.csv` and `segments.csv`, kept outside the repository) → loading and schema/quality/consistency validation → the published `train` split → clean train/test objects retaining fragment, channel, timestamp, and observed label fields. The reusable loader is in `src/data/opssat_pipeline.py`, with a runnable example in `notebooks/02_data_pipeline_demo.py`.
 
-Leakage rule: preprocessing parameters must be fit on training data only; this initial loader fits no parameters and applies no scaling or normalization. Sequence length, windowing, padding/truncation, and the final LSTM representation remain deferred. The observed mapping `train=1` to train and `train=0` to test is used for the demo and remains ⚠️ Needs verification against authoritative split documentation.
+Leakage rule: preprocessing parameters must be fit on training data only; this initial loader fits no parameters and applies no scaling or normalization. Sequence length, windowing, padding/truncation, and the final LSTM representation remain deferred. The included `modeling_examples.ipynb` uses `train=1` for train and `train=0` for test, corroborating the demo mapping. A count discrepancy remains ⚠️ Needs verification: paper prose says 1,494 training fragments, whereas per-class counts and the dataset total imply 1,594.
 
 ## Repository layout
 
