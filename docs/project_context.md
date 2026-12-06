@@ -373,3 +373,59 @@ Files changed for Sunday pipeline work:
 - `docs/project_context.md`
 
 Next planned task: Monday 12 October - Define baseline and evaluation, after the pending Explain-It Check and review of the reported count discrepancy.
+
+### Statistical Baseline and Shared Evaluation — Completed 
+
+- Implemented the first core anomaly-detection approach: a statistical/threshold baseline.
+- Used the OPSSAT-AD fragment-level representation with 18 handcrafted numerical features.
+- Excluded segment, anomaly, channel, and sampling from the statistical feature vector.
+- Fitted feature means and standard deviations using the 1,273 nominal training fragments only.
+- Used absolute z-scores and defined each fragment's anomaly score as the maximum absolute z-score across the selected features.
+- Calibrated the threshold as the 99th percentile of nominal training anomaly scores.
+- Locked threshold: 7.235218558408143.
+- Test data and test labels were not used for fitting or threshold calibration.
+- The baseline is label-informed because training labels are used to define the nominal reference set.
+- Added a reusable fragment-level evaluation function for the seven planned metrics.
+- Current precision-recall summary uses scikit-learn `average_precision_score`; later reporting should preserve this implementation detail when comparing models.
+- Added confusion-matrix, ROC, precision-recall, and anomaly-score-distribution figures.
+- The score-distribution figure displays the lower 95% of test scores for readability only; evaluation uses all scores.
+
+Test results:
+- AUCPR/AP: 0.7362
+- AUROC: 0.7817
+- Accuracy: 0.8979
+- F1: 0.7097
+- Precision: 0.9041
+- Recall: 0.5841
+- MCC: 0.6741
+
+Confusion matrix:
+- TN: 409
+- FP: 7
+- FN: 47
+- TP: 66
+
+Interpretation:
+- The locked baseline has high precision but moderate recall.
+- It produces relatively few false-positive anomaly predictions while missing 47 of 113 labelled anomalous test fragments.
+- Statistical deviations are treated as anomaly evidence only and are not interpreted as verified physical root causes.
+
+Files added/changed:
+- src/models/statistical_baseline.py
+- src/evaluation/metrics.py
+- src/evaluation/plots.py
+- notebooks/02_data_pipeline_demo.py
+- figures/statistical_confusion_matrix.png
+- figures/statistical_roc_curve.png
+- figures/statistical_precision_recall_curve.png
+- figures/statistical_score_distribution.png
+- report/statistical_baseline_results.md
+- docs/project_context.md
+
+Deferred/pending:
+- Earlier learner Explain-It Check remains pending.
+- OPSSAT-AD paper training-count discrepancy remains ⚠️ Needs verification.
+- No Isolation Forest, LSTM Autoencoder, Transformer, or explainability implementation was started as part of this task.
+
+Next task:
+- Continue according to the approved project plan; do not start a later model until its scheduled task.
