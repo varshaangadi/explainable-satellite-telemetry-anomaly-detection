@@ -429,3 +429,134 @@ Deferred/pending:
 
 Next task:
 - Continue according to the approved project plan; do not start a later model until its scheduled task.
+
+### Saturday 05 Dec 2026 — Isolation Forest + Baseline Error Analysis
+
+#### Isolation Forest implementation
+
+- Reproduced the locked statistical baseline successfully before beginning the new experiment.
+- Used the same 18 OPSSAT-AD fragment-level handcrafted features as the statistical baseline.
+- Preserved the published OPSSAT-AD train/test split.
+- Created an internal stratified 80/20 split from the 1,594 published training fragments:
+  - model-training: 1,275 fragments
+  - validation: 319 fragments
+- Isolation Forest fitting used feature values only; anomaly labels were used for stratification and validation-based model selection.
+- Standardized anomaly-score direction so that larger values indicate stronger anomaly evidence.
+- No additional feature scaling was applied.
+
+#### Validation search
+
+- Evaluated three predefined Isolation Forest configurations:
+  1. 100 estimators, max_samples=auto
+  2. 200 estimators, max_samples=auto
+  3. 200 estimators, max_samples=0.8
+- Evaluated threshold quantiles 0.80, 0.85, 0.90, 0.95 and 0.99 for each configuration.
+- Completed 15 validation combinations.
+- Validation F1 was defined as the model-selection criterion before final test evaluation.
+- Selected configuration:
+  - n_estimators = 100
+  - max_samples = auto
+  - random_state = 42
+  - contamination = auto
+  - threshold quantile = 0.80
+- Selected validation F1 = 0.3125.
+
+#### Final locked Isolation Forest
+
+- Refit the selected configuration using the complete 1,594-fragment published training split.
+- Recomputed the numerical threshold using the locked 0.80 training-score quantile.
+- Final numerical threshold = 0.44874036520603944.
+- No test-driven tuning was performed.
+
+Locked OPSSAT-AD test results:
+- AUCPR/AP = 0.3718
+- AUROC = 0.6347
+- Accuracy = 0.6975
+- F1 = 0.2982
+- Precision = 0.2957
+- Recall = 0.3009
+- MCC = 0.1055
+
+Confusion matrix:
+- TN = 335
+- FP = 81
+- FN = 79
+- TP = 34
+
+#### Comparison with statistical baseline
+
+Statistical baseline:
+- AUCPR/AP = 0.7362
+- AUROC = 0.7817
+- Accuracy = 0.8979
+- F1 = 0.7097
+- Precision = 0.9041
+- Recall = 0.5841
+- MCC = 0.6741
+
+Under the current fragment-level representation and predefined validation-search procedure, the locked statistical baseline substantially outperformed the locked universal Isolation Forest.
+
+This result does not establish that Isolation Forest is generally inferior as an anomaly-detection method.
+
+#### Disagreement and error analysis
+
+- Models agreed on 415/529 test fragments.
+- Models disagreed on 114/529 test fragments.
+- Statistical-only anomaly predictions: 36.
+- Isolation-Forest-only anomaly predictions: 78.
+
+Comparison outcomes:
+- Both correct: 365
+- Statistical baseline correct / Isolation Forest wrong: 110
+- Isolation Forest correct / statistical baseline wrong: 4
+- Both wrong: 50
+
+Isolation Forest errors:
+- False positives: 81
+- False negatives: 79
+
+Representative false-positive and false-negative raw telemetry fragments were inspected. Observations were restricted to visible signal patterns and plausible model-level explanations; no physical spacecraft root-cause claims were made.
+
+#### Channel-level findings
+
+Isolation Forest errors were unevenly distributed across telemetry channels.
+
+Notable observations:
+- CADC0872: 26 FN, 1 FP
+- CADC0873: 26 FN, 1 FP
+- CADC0884: 0 FN, 20 FP
+- CADC0892: 4 FN, 23 FP
+- CADC0894: 0 FN, 13 FP
+
+These results suggest that channel-dependent feature distributions may influence the behaviour of the universal Isolation Forest detector. This is a hypothesis motivated by error analysis, not an established causal explanation.
+
+#### Deferred / optional follow-up
+
+- Investigate channel-specific Isolation Forest detectors using a predefined train/validation procedure.
+- Motivation: the universal detector showed strongly channel-dependent FP/FN patterns, and OPSSAT-AD 2025 also considers universal versus specialized/channel-wise detector strategies.
+- This follow-up was NOT performed in the current milestone.
+- It is NOT required before proceeding with the remaining core model(s).
+- Revisit only after the core system is stable and if the approved project plan/time permits.
+- Do not mark this follow-up as completed.
+
+#### Files changed / added
+
+- src/models/isolation_forest.py
+- src/evaluation/error_analysis.py
+- notebooks/03_isolation_forest.py
+- report/isolation_forest_results.md
+- docs/project_context.md
+- results/isolation_forest_errors.csv [if tracked]
+- results/model_disagreements.csv [if tracked]
+
+Generated figures remain under the ignored figures directory.
+
+#### Pending / unchanged
+
+- Earlier learner Explain-It Check remains pending unless separately completed.
+- OPSSAT-AD paper training-count discrepancy remains ⚠️ Needs verification.
+- No LSTM Autoencoder implementation was started.
+- No Transformer implementation was started.
+
+Next task:
+- Follow the next scheduled task in the approved project plan.
